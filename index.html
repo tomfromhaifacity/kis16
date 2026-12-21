@@ -89,7 +89,7 @@ body[data-m=k33] #sfb{display:flex}
  .bez{padding:6px;max-width:min(100%,46vh)}#top{justify-content:center}
  .key{height:30px}#bot .fb .key{height:38px}.fb{gap:3px}
 }
-#help{width:44px;height:44px;border-radius:50%;border:2px solid var(--silk);background:transparent;font-weight:700;font-size:18px}
+#help{width:44px;height:44px;border-radius:50%;border:2px solid var(--silk);background:transparent;display:grid;place-items:center;padding:0}
 
 .ov{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(2,10,6,.84);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .ov[hidden]{display:none}
@@ -148,7 +148,7 @@ DSP</div>
  </section>
  <section id="grid"></section>
  <section id="bot">
-  <button id="help" aria-label="help">?</button>
+  <button id="help" aria-label="settings"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
   <div class="fb" id="sfb"><div class="lab">SAMPLE <i class="led" id="l-sample"></i></div><button class="key" id="f-sample" aria-label="sample"></button></div>
   <div class="fb"><div class="lab">WRITE <i class="led" id="l-write"></i></div><button class="key" id="write" aria-label="write"></button></div>
   <div class="fb"><div class="lab">PLAY <i class="led" id="l-play"></i></div><button class="key" id="play" aria-label="play"></button></div>
@@ -185,7 +185,7 @@ const FXN=['STUTR','LOOP2','LOOP4','LOOP8','RETRG','REVRS','HALF','DOUBL','LOPAS
 const SCALES=[['MINOR',[0,2,3,5,7,8,10]],['MAJOR',[0,2,4,5,7,9,11]],['DORIAN',[0,2,3,5,7,9,10]],['PHRYG',[0,1,3,5,7,8,10]],['PENTA',[0,3,5,7,10]],['BLUES',[0,3,5,6,7,10]],['CHROM',[0,1,2,3,4,5,6,7,8,9,10,11]]];
 const NOTE=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-let LANG=store.get('kis-lang')||(/^he/i.test(navigator.language||'')?'he':'en');
+let LANG=store.get('kis-lang')||'en';
 
 /* ================= audio core ================= */
 let ctx,bus,lp,hp,crush,gate,comp,master,dSend,dly,noise,cnoise,pnoise,rvIn,echoIn,echoDly,KSHAPE;
@@ -761,7 +761,7 @@ $('#xshare').addEventListener('click',shareFile);
 /* ================= language (English / Hebrew) ================= */
 const T={
  en:{dir:'ltr',other:'עברית',power:'tap to power on',close:'Close',demo:'Load demo',clear:'Clear all',sure:'Sure? Tap again',awake:'Keep the screen on while playing',
-  models:'Switch device',pick:'Choose a device',reset:'Restore built-in samples',resetDone:'Built-in samples restored',title:'How to play',xh:'Save as audio (WhatsApp, Drive…)',xp:'Renders the current pattern chain to a WAV file. Then tap Share and pick WhatsApp, Drive, Files or any app. Held effects are not included.',x1:'Chain ×1',x2:'×2',x4:'×4',xshare:'Share / save the file',xwork:'Rendering…',xready:'Ready: %t s, %m MB.',xfail:'Could not render here.',xpower:'Turn the device on first.',guide:'Illustrated guide (PDF)',
+  models:'Switch device',pick:'Choose a device',reset:'Restore built-in samples',resetDone:'Built-in samples restored',title:'Settings & help',xh:'Save as audio (WhatsApp, Drive…)',xp:'Renders the current pattern chain to a WAV file. Then tap Share and pick WhatsApp, Drive, Files or any app. Held effects are not included.',x1:'Chain ×1',x2:'×2',x4:'×4',xshare:'Share / save the file',xwork:'Rendering…',xready:'Ready: %t s, %m MB.',xfail:'Could not render here.',xpower:'Turn the device on first.',guide:'Illustrated guide (PDF)',
   body:`<h3>The basics</h3><p>16 sounds: <b>1–8</b> drums and effects, <b>9–16</b> melodic sounds. Every pattern is 16 steps.</p>
 <h3>Play and write</h3><ul>
 <li><b>PLAY</b> starts and stops.</li>
@@ -787,7 +787,7 @@ const T={
    k84:['Eighties synthwave','Night-drive synthwave: drums with gated reverb, electronic toms, a pulsing bass, pad, brass, electric keys, a gliding lead and a choir. The demo is a chain of 4 patterns. Tip: hold FX and pad <b>12</b> (ECHO) over the arpeggio.']},
   smp:`<h3>Recording</h3><ul><li>Tap <b>SAMPLE</b> (its light turns on) and allow the microphone.</li><li>Hold a pad 1–16 while you speak, sing or play near the phone (up to 6 seconds). Let go and the sample is saved and played back.</li><li>Tap <b>SAMPLE</b> again to leave.</li><li>Hold <b>SAMPLE</b> to load an audio file into the current sound. Without a microphone (for example inside the Claude app) tapping a pad in SAMPLE mode opens a file picker.</li><li>Recordings stay on this device.</li></ul>`},
  he:{dir:'rtl',other:'English',power:'הקש כדי להדליק',close:'סגור',demo:'טען דמו',clear:'נקה הכל',sure:'בטוח? לחץ שוב',awake:'להשאיר את המסך דלוק בזמן שימוש',
-  models:'החלף מכשיר',pick:'בחר מכשיר',reset:'שחזר דגימות מובנות',resetDone:'הדגימות המובנות שוחזרו',title:'איך מנגנים',xh:'שמירה כקובץ שמע (וואטסאפ, דרייב…)',xp:'הופך את שרשרת הפטרנים הנוכחית לקובץ WAV. אחר כך לוחצים על שיתוף ובוחרים וואטסאפ, דרייב, קבצים או כל אפליקציה. אפקטים שמחזיקים ביד לא נכללים.',x1:'שרשרת ×1',x2:'×2',x4:'×4',xshare:'שיתוף / שמירת הקובץ',xwork:'מכין את הקובץ…',xready:'מוכן: %t שניות, %m MB.',xfail:'לא הצלחתי ליצור את הקובץ כאן.',xpower:'קודם מדליקים את המכשיר.',guide:'מדריך מאויר (PDF)',
+  models:'החלף מכשיר',pick:'בחר מכשיר',reset:'שחזר דגימות מובנות',resetDone:'הדגימות המובנות שוחזרו',title:'הגדרות ועזרה',xh:'שמירה כקובץ שמע (וואטסאפ, דרייב…)',xp:'הופך את שרשרת הפטרנים הנוכחית לקובץ WAV. אחר כך לוחצים על שיתוף ובוחרים וואטסאפ, דרייב, קבצים או כל אפליקציה. אפקטים שמחזיקים ביד לא נכללים.',x1:'שרשרת ×1',x2:'×2',x4:'×4',xshare:'שיתוף / שמירת הקובץ',xwork:'מכין את הקובץ…',xready:'מוכן: %t שניות, %m MB.',xfail:'לא הצלחתי ליצור את הקובץ כאן.',xpower:'קודם מדליקים את המכשיר.',guide:'מדריך מאויר (PDF)',
   body:`<h3>הבסיס</h3><p>16 צלילים: <b>1–8</b> תופים ואפקטים, <b>9–16</b> צלילים מלודיים. כל פטרן הוא 16 צעדים.</p>
 <h3>נגינה וכתיבה</h3><ul>
 <li><b>PLAY</b> מתחיל ועוצר.</li>

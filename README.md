@@ -9,7 +9,7 @@ Pocket groove boxes that run in the browser, drawn as bare circuit boards. Each 
 - **KIS-33 sampler**: record your own sounds from the microphone (or load audio files) and play them as drums or a keyboard.
 - **KIS-84 night drive**: eighties synthwave with gated drums, pads, brass and arpeggios.
 
-The help screen (?) is in English and Hebrew, with an illustrated PDF guide in each language: `guide-en.pdf`, `guide-he.pdf`.
+The settings and help screen (gear) is in English and Hebrew, with an illustrated PDF guide in each language: `guide-en.pdf`, `guide-he.pdf`.
 
 Open the GitHub Pages site in Safari on iPhone, tap Share, then **Add to Home Screen** to install it as an app.
 It works offline after the first visit, and everything you make (recordings included) is saved on the phone.
