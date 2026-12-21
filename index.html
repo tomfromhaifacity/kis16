@@ -113,6 +113,7 @@ body[data-m=k33] #sfb{display:flex}
 .row button{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--silk);background:transparent;font-family:system-ui,sans-serif;font-size:15px;touch-action:manipulation}
 .row button.pri{background:var(--silk);color:#111;border-color:var(--silk)}
 .row button[hidden]{display:none}
+.gd{margin:4px 0 8px}.gd a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--fx);color:#111;font:600 15px system-ui,sans-serif;text-decoration:none}
 .cards{display:grid;gap:10px;margin-top:10px}
 .card{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;text-align:start;padding:10px;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);touch-action:manipulation;font-family:system-ui,sans-serif}
 .card.cur{border-color:var(--fx)}
@@ -158,6 +159,7 @@ DSP</div>
 <div class="ov" id="hp" hidden><div class="sheet" id="hsheet">
  <button class="lang" id="hlang"></button>
  <h2 id="htitle"></h2>
+ <p class="gd"><a id="hguide" target="_blank" rel="noopener"></a></p>
  <div id="hmodel"></div>
  <div id="hbody"></div>
  <label class="chk"><input type="checkbox" id="awake"> <span id="awakeT"></span></label>
@@ -716,7 +718,7 @@ document.addEventListener('pointerdown',()=>{if(keepAwake&&!wakeLock&&(!wakeVid|
 /* ================= language (English / Hebrew) ================= */
 const T={
  en:{dir:'ltr',other:'עברית',power:'tap to power on',close:'Close',demo:'Load demo',clear:'Clear all',sure:'Sure? Tap again',awake:'Keep the screen on while playing',
-  models:'Switch device',pick:'Choose a device',reset:'Restore built-in samples',resetDone:'Built-in samples restored',title:'How to play',
+  models:'Switch device',pick:'Choose a device',reset:'Restore built-in samples',resetDone:'Built-in samples restored',title:'How to play',guide:'Illustrated guide (PDF)',
   body:`<h3>The basics</h3><p>16 sounds: <b>1–8</b> drums and effects, <b>9–16</b> melodic sounds. Every pattern is 16 steps.</p>
 <h3>Play and write</h3><ul>
 <li><b>PLAY</b> starts and stops.</li>
@@ -742,7 +744,7 @@ const T={
    k84:['Eighties synthwave','Night-drive synthwave: drums with gated reverb, electronic toms, a pulsing bass, pad, brass, electric keys, a gliding lead and a choir. The demo is a chain of 4 patterns. Tip: hold FX and pad <b>12</b> (ECHO) over the arpeggio.']},
   smp:`<h3>Recording</h3><ul><li>Tap <b>SAMPLE</b> (its light turns on) and allow the microphone.</li><li>Hold a pad 1–16 while you speak, sing or play near the phone (up to 6 seconds). Let go and the sample is saved and played back.</li><li>Tap <b>SAMPLE</b> again to leave.</li><li>Hold <b>SAMPLE</b> to load an audio file into the current sound. Without a microphone (for example inside the Claude app) tapping a pad in SAMPLE mode opens a file picker.</li><li>Recordings stay on this device.</li></ul>`},
  he:{dir:'rtl',other:'English',power:'הקש כדי להדליק',close:'סגור',demo:'טען דמו',clear:'נקה הכל',sure:'בטוח? לחץ שוב',awake:'להשאיר את המסך דלוק בזמן שימוש',
-  models:'החלף מכשיר',pick:'בחר מכשיר',reset:'שחזר דגימות מובנות',resetDone:'הדגימות המובנות שוחזרו',title:'איך מנגנים',
+  models:'החלף מכשיר',pick:'בחר מכשיר',reset:'שחזר דגימות מובנות',resetDone:'הדגימות המובנות שוחזרו',title:'איך מנגנים',guide:'מדריך מאויר (PDF)',
   body:`<h3>הבסיס</h3><p>16 צלילים: <b>1–8</b> תופים ואפקטים, <b>9–16</b> צלילים מלודיים. כל פטרן הוא 16 צעדים.</p>
 <h3>נגינה וכתיבה</h3><ul>
 <li><b>PLAY</b> מתחיל ועוצר.</li>
@@ -776,7 +778,8 @@ function applyLang(){
  const md=L.m[M.id];$('#hmodel').innerHTML=`<h3>${M.label}: ${md[0]}</h3><p>${md[1]}</p>`+(M.sampler?L.smp:'');
  $('#hbody').innerHTML=L.body;$('#awakeT').textContent=L.awake;
  $('#hclose').textContent=L.close;$('#hdemo').textContent=L.demo;$('#hclear').textContent=L.clear;$('#hmodels').textContent=L.models;$('#hreset').textContent=L.reset;$('#hreset').hidden=!M.sampler;
- $('#mtitle').textContent=L.pick;$('#mclose').textContent=L.close;
+ $('#mtitle').textContent=L.pick;
+ {const g=$('#hguide'),f='guide-'+LANG+'.pdf';g.textContent=L.guide;g.href=/github\.io$/.test(location.hostname)?f:'https://tomfromhaifacity.github.io/kis16/'+f}$('#mclose').textContent=L.close;
  $('#cards').innerHTML=MODELS.map(m=>`<button class="card${m===M?' cur':''}" data-id="${m.id}"><span class="sw2" style="background:${getPcb(m.id)}">${m.label.slice(4)}</span><span><strong>${m.label} <small style="font-weight:500;opacity:.8">${m.sub}</small></strong><span>${L.m[m.id][0]}</span></span></button>`).join('');
 }
 const PCB={k16:'linear-gradient(165deg,#13603f,#08341f)',k20:'linear-gradient(165deg,#4d2589,#240e46)',k28:'linear-gradient(165deg,#34373b,#151618)',k33:'linear-gradient(165deg,#a3371f,#58170a)',k84:'linear-gradient(165deg,#1d1a3a,#090717)'};

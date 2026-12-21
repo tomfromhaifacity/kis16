@@ -1,5 +1,5 @@
 // Offline cache for KIS-16. Bump VERSION when the app files change.
-const VERSION = 'kis16-v6';
+const VERSION = 'kis16-v7';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
