@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>KIS-16 groove board</title>
-<meta name="claude:search" content="Pocket-sized groove boxes for the phone, drawn as bare circuit boards with gold traces, rubber buttons, red LEDs, two knobs and a dot-matrix LCD. Five devices: a drum machine and synth, an 8-bit arcade chip box, a talking robot electro box, a sampler that records from the microphone, and an eighties synthwave night-drive box. Tap steps to build beats, chain patterns and hold punch-in effects. English and Hebrew help.">
+<title>KIS-16 pocket board</title>
+<meta name="claude:search" content="Pocket-sized music boxes for the phone, drawn as bare circuit boards with gold traces, rubber buttons, red LEDs, two knobs and a dot-matrix LCD. Five devices: a drum machine and synth, an 8-bit arcade chip box, a talking robot electro box, a sampler that records from the microphone, and an eighties synthwave night-drive box. Tap steps to build beats, chain patterns and hold punch-in effects. English and Hebrew help.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -136,7 +136,7 @@ body[data-m=k33] #sfb{display:flex}
  <i class="hole" style="top:calc(env(safe-area-inset-top) + 6px);left:6px"></i><i class="hole" style="top:calc(env(safe-area-inset-top) + 6px);right:6px"></i>
  <i class="hole" style="bottom:calc(env(safe-area-inset-bottom) + 6px);left:6px"></i><i class="hole" style="bottom:calc(env(safe-area-inset-bottom) + 6px);right:6px"></i>
  <header>
-  <button id="mbtn" aria-label="switch device"><div class="logo"><span id="logo">KIS-16</span><i>▾</i></div><div class="sub" id="sub">groove board · rev.A</div></button>
+  <button id="mbtn" aria-label="switch device"><div class="logo"><span id="logo">KIS-16</span><i>▾</i></div><div class="sub" id="sub">pocket board · rev.A</div></button>
   <div class="chip" id="chip">KS16
 DSP</div>
  </header>
@@ -369,7 +369,7 @@ function mkDemo(m,bpm,swing,root,scale,pats,snd){const p=newProject(m);Object.as
  pats.forEach((pt,i)=>{const t=p.pats[i].t;for(const tr in pt){const v=pt[tr];if(Array.isArray(v))v.forEach(s=>t[tr][s]={});else for(const s in v){const x=v[s];t[tr][s]=typeof x==='number'?{n:x}:{...x}}}});
  p.chain=pats.map((_,i)=>i);if(snd)for(const i in snd)Object.assign(p.sounds[i],snd[i]);return p}
 const MODELS=[
- {id:'k16',label:'KIS-16',sub:'groove board',chip:'KS16\nDSP',theme:'#0b4029',key:'kis16-v1',
+ {id:'k16',label:'KIS-16',sub:'pocket board',chip:'KS16\nDSP',theme:'#0b4029',key:'kis16-v1',
   names:['KICK','SNARE','HAT','OPEN','CLAP','TOM','COWBL','CRASH','BASS','ACID','LEAD','PLUCK','CHORD','BELL','ARP','WOB'],
   v:[VX.kick,VX.snare,VX.hat(0),VX.hat(1),VX.clap,VX.tom,VX.cowbell,VX.crash,VX.bass,VX.acid,VX.lead,VX.pluck,VX.chord,VX.bell,VX.arp,VX.wob],
   base:[36,36,60,60,48,72,60,36],choke:{2:3,3:3},

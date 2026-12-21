@@ -1,9 +1,9 @@
-# KIS-16 groove boards
+# KIS-16 pocket boards
 
-Pocket groove boxes that run in the browser, drawn as bare circuit boards. Each has 16 sounds, a 16-step sequencer,
+Pocket music boxes that run in the browser, drawn as bare circuit boards. Each has 16 sounds, a 16-step sequencer,
 16 patterns with chaining, per-step parameter locks and 16 hold-to-play effects. Tap the device name at the top to switch:
 
-- **KIS-16 groove board**: drum machine and synth (bass, acid, leads, chords).
+- **KIS-16 pocket board**: drum machine and synth (bass, acid, leads, chords).
 - **KIS-20 arcade**: 8-bit chip drums, game sound effects and square-wave leads.
 - **KIS-28 robot**: electro drums and a talking formant synth.
 - **KIS-33 sampler**: record your own sounds from the microphone (or load audio files) and play them as drums or a keyboard.
