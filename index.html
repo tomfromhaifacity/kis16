@@ -113,6 +113,7 @@ body[data-m=k33] #sfb{display:flex}
 .row button{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--silk);background:transparent;font-family:system-ui,sans-serif;font-size:15px;touch-action:manipulation}
 .row button.pri{background:var(--silk);color:#111;border-color:var(--silk)}
 .row button[hidden]{display:none}
+.xr{margin-top:8px}.xst{margin:8px 0 0;opacity:.9;min-height:1em}
 .gd{margin:4px 0 8px}.gd a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--fx);color:#111;font:600 15px system-ui,sans-serif;text-decoration:none}
 .cards{display:grid;gap:10px;margin-top:10px}
 .card{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;text-align:start;padding:10px;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);touch-action:manipulation;font-family:system-ui,sans-serif}
@@ -161,6 +162,9 @@ DSP</div>
  <h2 id="htitle"></h2>
  <p class="gd"><a id="hguide" target="_blank" rel="noopener"></a></p>
  <div id="hmodel"></div>
+ <h3 id="xh"></h3><p id="xp"></p>
+ <div class="row xr"><button id="x1"></button><button id="x2"></button><button id="x4"></button></div>
+ <p id="xst" class="xst" aria-live="polite"></p><div class="row xr"><button class="pri" id="xshare" hidden></button></div>
  <div id="hbody"></div>
  <label class="chk"><input type="checkbox" id="awake"> <span id="awakeT"></span></label>
  <div class="row"><button class="pri" id="hclose"></button><button id="hmodels"></button><button id="hdemo"></button><button id="hreset" hidden></button><button id="hclear"></button></div>
@@ -193,6 +197,14 @@ function audioInit(){
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
  ctx=new AC({latencyHint:'interactive'});
+ buildGraph();
+ const a=new Audio(silentWav());a.loop=true;a.setAttribute('playsinline','');a.play().catch(()=>{});
+ ctx.resume?.();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)ctx.resume?.()});
+ if(M.id==='k33')smpInit();
+}
+/* the mixer, effects and noise sources, built on whatever ctx is (live, or offline for export) */
+function buildGraph(){
  bus=ctx.createGain();bus.gain.value=.8;
  lp=filt('lowpass',20000,1);hp=filt('highpass',10,1);
  crush=ctx.createWaveShaper();crush.curve=IDENT;
@@ -215,10 +227,6 @@ function audioInit(){
  cnoise=ctx.createBuffer(1,sr,sr);{const d=cnoise.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){if(i%6===0)v=Math.random()<.5?-1:1;d[i]=v}}
  pnoise=ctx.createBuffer(1,64,sr);{const d=pnoise.getChannelData(0);for(let i=0;i<64;i++)d[i]=Math.random()<.5?-.8:.8}
  setMaster();
- const a=new Audio(silentWav());a.loop=true;a.setAttribute('playsinline','');a.play().catch(()=>{});
- ctx.resume?.();
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)ctx.resume?.()});
- if(M.id==='k33')smpInit();
 }
 function silentWav(){const sr=8000,n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
@@ -715,10 +723,42 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeOn()})
 document.addEventListener('pointerdown',()=>{if(keepAwake&&!wakeLock&&(!wakeVid||wakeVid.paused))wakeOn()},true);
 {const cb=$('#awake');cb.checked=keepAwake;cb.addEventListener('change',()=>{keepAwake=cb.checked;store.set('kis16-awake',keepAwake?'1':'0');keepAwake?wakeOn():wakeOff()})}
 
+
+/* ================= export: render the chain offline to a WAV file ================= */
+async function renderChain(reps){
+ const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!ctx||!OAC)return null;
+ stop();const sr=ctx.sampleRate,sd=stepDur(),ch=P.chain.slice(),bars=ch.length*reps,music=bars*16*sd,oc=new OAC(2,Math.ceil((music+3)*sr),sr);
+ const keep=[ctx,bus,lp,hp,crush,gate,comp,master,dSend,dly,noise,cnoise,pnoise,rvIn,echoIn,echoDly,KSHAPE],pw=Object.assign({},PW),kl=last.slice(),kn=lastN.slice(),ko=S.oct;
+ for(const k in PW)delete PW[k];last.length=0;lastN.length=0;S.oct=0;
+ try{ctx=oc;buildGraph();
+  for(let b=0;b<bars;b++){const pat=P.pats[ch[b%ch.length]];for(let s=0;s<16;s++){const t=.02+(b*16+s)*sd+(s&1?P.swing*sd*.5:0);for(let tr=0;tr<16;tr++){const st=pat.t[tr][s];if(st)trig(tr,t,st)}}}
+ }finally{[ctx,bus,lp,hp,crush,gate,comp,master,dSend,dly,noise,cnoise,pnoise,rvIn,echoIn,echoDly,KSHAPE]=keep;for(const k in PW)delete PW[k];Object.assign(PW,pw);
+  last.length=0;kl.forEach((v,i)=>last[i]=v);lastN.length=0;kn.forEach((v,i)=>lastN[i]=v);S.oct=ko}
+ const buf=await oc.startRendering(),L=buf.getChannelData(0),R=buf.getChannelData(1);
+ let end=buf.length;while(end>Math.ceil(music*sr)&&Math.abs(L[end-1])<1e-4&&Math.abs(R[end-1])<1e-4)end--;
+ return{buf,end:Math.min(buf.length,end+(sr*.05|0))}}
+function wavBlob(buf,n){const b=new ArrayBuffer(44+n*4),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))},sr=buf.sampleRate;
+ w(0,'RIFF');v.setUint32(4,36+n*4,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*4,true);
+ const L=buf.getChannelData(0),R=buf.getChannelData(1);let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));const g=pk?Math.min(1.8,.89/pk):1;/* bring the file up to a healthy level */
+ for(let i=0,o=44;i<n;i++,o+=4){v.setInt16(o,Math.max(-1,Math.min(1,L[i]*g))*32767,true);v.setInt16(o+2,Math.max(-1,Math.min(1,R[i]*g))*32767,true)}
+ return new Blob([b],{type:'audio/wav'})}
+let xfile=null;
+async function doExport(reps){const L=T[LANG],st=$('#xst');$('#xshare').hidden=true;xfile=null;
+ if(!ctx){st.textContent=L.xpower;return}st.textContent=L.xwork;
+ try{const r=await renderChain(reps);if(!r){st.textContent=L.xfail;return}
+  const d=new Date(),z=n=>String(n).padStart(2,'0'),name=`${M.label}-${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.wav`;
+  xfile=new File([wavBlob(r.buf,r.end)],name,{type:'audio/wav'});
+  st.textContent=L.xready.replace('%t',(r.end/r.buf.sampleRate).toFixed(1)).replace('%m',(xfile.size/1048576).toFixed(1));$('#xshare').hidden=false}
+ catch(e){console.warn(e);st.textContent=L.xfail}}
+async function shareFile(){if(!xfile)return;
+ try{if(navigator.canShare&&navigator.canShare({files:[xfile]})){await navigator.share({files:[xfile],title:xfile.name});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(xfile);a.download=xfile.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+[1,2,4].forEach(n=>$('#x'+n).addEventListener('click',()=>doExport(n)));
+$('#xshare').addEventListener('click',shareFile);
 /* ================= language (English / Hebrew) ================= */
 const T={
  en:{dir:'ltr',other:'עברית',power:'tap to power on',close:'Close',demo:'Load demo',clear:'Clear all',sure:'Sure? Tap again',awake:'Keep the screen on while playing',
-  models:'Switch device',pick:'Choose a device',reset:'Restore built-in samples',resetDone:'Built-in samples restored',title:'How to play',guide:'Illustrated guide (PDF)',
+  models:'Switch device',pick:'Choose a device',reset:'Restore built-in samples',resetDone:'Built-in samples restored',title:'How to play',xh:'Save as audio (WhatsApp, Drive…)',xp:'Renders the current pattern chain to a WAV file. Then tap Share and pick WhatsApp, Drive, Files or any app. Held effects are not included.',x1:'Chain ×1',x2:'×2',x4:'×4',xshare:'Share / save the file',xwork:'Rendering…',xready:'Ready: %t s, %m MB.',xfail:'Could not render here.',xpower:'Turn the device on first.',guide:'Illustrated guide (PDF)',
   body:`<h3>The basics</h3><p>16 sounds: <b>1–8</b> drums and effects, <b>9–16</b> melodic sounds. Every pattern is 16 steps.</p>
 <h3>Play and write</h3><ul>
 <li><b>PLAY</b> starts and stops.</li>
@@ -744,7 +784,7 @@ const T={
    k84:['Eighties synthwave','Night-drive synthwave: drums with gated reverb, electronic toms, a pulsing bass, pad, brass, electric keys, a gliding lead and a choir. The demo is a chain of 4 patterns. Tip: hold FX and pad <b>12</b> (ECHO) over the arpeggio.']},
   smp:`<h3>Recording</h3><ul><li>Tap <b>SAMPLE</b> (its light turns on) and allow the microphone.</li><li>Hold a pad 1–16 while you speak, sing or play near the phone (up to 6 seconds). Let go and the sample is saved and played back.</li><li>Tap <b>SAMPLE</b> again to leave.</li><li>Hold <b>SAMPLE</b> to load an audio file into the current sound. Without a microphone (for example inside the Claude app) tapping a pad in SAMPLE mode opens a file picker.</li><li>Recordings stay on this device.</li></ul>`},
  he:{dir:'rtl',other:'English',power:'הקש כדי להדליק',close:'סגור',demo:'טען דמו',clear:'נקה הכל',sure:'בטוח? לחץ שוב',awake:'להשאיר את המסך דלוק בזמן שימוש',
-  models:'החלף מכשיר',pick:'בחר מכשיר',reset:'שחזר דגימות מובנות',resetDone:'הדגימות המובנות שוחזרו',title:'איך מנגנים',guide:'מדריך מאויר (PDF)',
+  models:'החלף מכשיר',pick:'בחר מכשיר',reset:'שחזר דגימות מובנות',resetDone:'הדגימות המובנות שוחזרו',title:'איך מנגנים',xh:'שמירה כקובץ שמע (וואטסאפ, דרייב…)',xp:'הופך את שרשרת הפטרנים הנוכחית לקובץ WAV. אחר כך לוחצים על שיתוף ובוחרים וואטסאפ, דרייב, קבצים או כל אפליקציה. אפקטים שמחזיקים ביד לא נכללים.',x1:'שרשרת ×1',x2:'×2',x4:'×4',xshare:'שיתוף / שמירת הקובץ',xwork:'מכין את הקובץ…',xready:'מוכן: %t שניות, %m MB.',xfail:'לא הצלחתי ליצור את הקובץ כאן.',xpower:'קודם מדליקים את המכשיר.',guide:'מדריך מאויר (PDF)',
   body:`<h3>הבסיס</h3><p>16 צלילים: <b>1–8</b> תופים ואפקטים, <b>9–16</b> צלילים מלודיים. כל פטרן הוא 16 צעדים.</p>
 <h3>נגינה וכתיבה</h3><ul>
 <li><b>PLAY</b> מתחיל ועוצר.</li>
@@ -779,6 +819,7 @@ function applyLang(){
  $('#hbody').innerHTML=L.body;$('#awakeT').textContent=L.awake;
  $('#hclose').textContent=L.close;$('#hdemo').textContent=L.demo;$('#hclear').textContent=L.clear;$('#hmodels').textContent=L.models;$('#hreset').textContent=L.reset;$('#hreset').hidden=!M.sampler;
  $('#mtitle').textContent=L.pick;
+ ['xh','xp','x1','x2','x4','xshare'].forEach(k=>$('#'+k).textContent=L[k]);
  {const g=$('#hguide'),f='guide-'+LANG+'.pdf';g.textContent=L.guide;g.href=/github\.io$/.test(location.hostname)?f:'https://tomfromhaifacity.github.io/kis16/'+f}$('#mclose').textContent=L.close;
  $('#cards').innerHTML=MODELS.map(m=>`<button class="card${m===M?' cur':''}" data-id="${m.id}"><span class="sw2" style="background:${getPcb(m.id)}">${m.label.slice(4)}</span><span><strong>${m.label} <small style="font-weight:500;opacity:.8">${m.sub}</small></strong><span>${L.m[m.id][0]}</span></span></button>`).join('');
 }

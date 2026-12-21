@@ -13,5 +13,6 @@ The help screen (?) is in English and Hebrew, with an illustrated PDF guide in e
 
 Open the GitHub Pages site in Safari on iPhone, tap Share, then **Add to Home Screen** to install it as an app.
 It works offline after the first visit, and everything you make (recordings included) is saved on the phone.
+The help screen can render the current pattern chain to a WAV file and hand it to the share sheet (WhatsApp, Drive, Files).
 
 Files: `index.html` (the whole app), `manifest.webmanifest` and icons (home-screen app), `sw.js` (offline cache).
