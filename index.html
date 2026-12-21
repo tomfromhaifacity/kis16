@@ -742,7 +742,9 @@ function wavBlob(buf,n){const b=new ArrayBuffer(44+n*4),v=new DataView(b),w=(o,s
  const L=buf.getChannelData(0),R=buf.getChannelData(1);let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));const g=pk?Math.min(1.8,.89/pk):1;/* bring the file up to a healthy level */
  for(let i=0,o=44;i<n;i++,o+=4){v.setInt16(o,Math.max(-1,Math.min(1,L[i]*g))*32767,true);v.setInt16(o+2,Math.max(-1,Math.min(1,R[i]*g))*32767,true)}
  return new Blob([b],{type:'audio/wav'})}
-let xfile=null;
+let xfile=null,dlNS=null;
+/* inside the Claude app, files are handed over through its downloads capability */
+setTimeout(()=>{try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dlNS=d}).catch(()=>{})}catch(e){}},0);
 async function doExport(reps){const L=T[LANG],st=$('#xst');$('#xshare').hidden=true;xfile=null;
  if(!ctx){st.textContent=L.xpower;return}st.textContent=L.xwork;
  try{const r=await renderChain(reps);if(!r){st.textContent=L.xfail;return}
@@ -752,6 +754,7 @@ async function doExport(reps){const L=T[LANG],st=$('#xst');$('#xshare').hidden=t
  catch(e){console.warn(e);st.textContent=L.xfail}}
 async function shareFile(){if(!xfile)return;
  try{if(navigator.canShare&&navigator.canShare({files:[xfile]})){await navigator.share({files:[xfile],title:xfile.name});return}}catch(e){if(e&&e.name==='AbortError')return}
+ if(dlNS){try{await dlNS.save({filename:xfile.name,data:xfile})}catch(e){const m=String(e&&(e.code||e.message)||'');if(/data|type|invalid/i.test(m)&&!/declin|cancel|denied/i.test(m)){try{await dlNS.save({filename:xfile.name,data:await xfile.arrayBuffer()})}catch(e2){}}}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(xfile);a.download=xfile.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 [1,2,4].forEach(n=>$('#x'+n).addEventListener('click',()=>doExport(n)));
 $('#xshare').addEventListener('click',shareFile);
